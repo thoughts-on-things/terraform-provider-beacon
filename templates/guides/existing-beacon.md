@@ -40,7 +40,14 @@ OpenTofu can write the configuration from what your beacon runs today. Nothing o
    tofu plan -generate-config-out=beacon.tf
    ```
 
-   If a loadout's name has spaces or dots, OpenTofu writes it without quotes and reports an error. Put quotes around the name in `beacon.tf`, then carry on.
+   OpenTofu can't write a loadout whose name has spaces or dots: the command fails with `Missing key/value separator` and writes no file. Rename the loadout in the dashboard first, or use Terraform 1.5 or newer for this one step:
+
+   ```sh
+   terraform init
+   terraform plan -generate-config-out=beacon.tf
+   ```
+
+   Then delete `.terraform` and `.terraform.lock.hcl`, run `tofu init`, and carry on with OpenTofu.
 
 4. Read `beacon.tf` and delete what you don't want to manage. The beacon keeps its own value for a setting you delete, so the plan shows it going to `null` and nothing changes on the server.
 
