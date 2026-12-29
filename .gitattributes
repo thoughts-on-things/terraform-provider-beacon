@@ -1,0 +1,3 @@
+docs/** linguist-generated=true
+go.sum linguist-generated=true
+internal/document/beacon.v1.json linguist-generated=true

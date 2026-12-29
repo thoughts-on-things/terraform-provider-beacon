@@ -1,0 +1,27 @@
+---
+page_title: "Beacon Provider"
+description: |-
+  Manage a Beacon Minecraft server's configuration with OpenTofu or Terraform.
+---
+
+# Beacon Provider
+
+[Beacon](https://beacon-mc.io) runs a Minecraft server with a dashboard for its mods, backups and map. This provider manages that configuration from OpenTofu or Terraform: which loadout the server runs and what is in it, the backup schedule, the map, and the chat announcer.
+
+It covers the same settings as a [`beacon.yaml`](https://beacon-mc.io/docs/manage/config-as-code) and uses the same API. Players, invites and roles stay in the dashboard.
+
+## Example
+
+{{ tffile "examples/provider/provider.tf" }}
+
+{{ tffile "examples/resources/beacon_config/resource.tf" }}
+
+New to this? [Bring an existing beacon under OpenTofu](guides/existing-beacon.md) writes the configuration for you.
+
+## Requirements
+
+- A beacon on 0.87.0 or newer, at an address that OpenTofu can reach.
+- An API token. In the dashboard, open **Config as code**, then **API tokens**. A **Read-only** token can plan, which is all a pull request check needs. Applying needs a **Plan and apply** token.
+- OpenTofu 1.6 or newer, or Terraform 1.4 or newer.
+
+{{ .SchemaMarkdown }}

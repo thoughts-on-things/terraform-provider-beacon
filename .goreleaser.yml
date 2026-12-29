@@ -1,0 +1,36 @@
+version: 2
+project_name: terraform-provider-beacon
+
+builds:
+  - env: [CGO_ENABLED=0]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    goos: [linux, darwin, windows, freebsd]
+    goarch: [amd64, arm64]
+    # Registries expect this name inside the archive.
+    binary: "{{ .ProjectName }}_v{{ .Version }}"
+
+archives:
+  - formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
+  algorithm: sha256
+  extra_files: &manifest
+    - glob: terraform-registry-manifest.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
+
+signs:
+  - artifacts: checksum
+    args: ["--batch", "--local-user", "{{ .Env.GPG_FINGERPRINT }}", "--output", "${signature}", "--detach-sign", "${artifact}"]
+
+# release-please writes the changelog and leaves a draft release. This adds the
+# files to it and publishes it, so no release is ever public without them.
+changelog:
+  disable: true
+release:
+  use_existing_draft: true
+  mode: keep-existing
+  extra_files: *manifest

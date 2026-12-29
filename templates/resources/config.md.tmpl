@@ -1,0 +1,30 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - Beacon"
+description: |-
+  A beacon's configuration.
+---
+
+# {{ .Name }}
+
+{{ .Description }}
+
+{{ tffile "examples/resources/beacon_config/resource.tf" }}
+
+## How it behaves
+
+- **The beacon checks every plan.** Mistakes show up in `tofu plan`, not half-way through an apply.
+- **Some changes restart the server.** Changing the active loadout takes a backup and restarts Minecraft. The plan warns you when that will happen, and the apply waits until the server is back.
+- **What you leave out stays as it is.** A section or setting that isn't here keeps the beacon's own value. Two exceptions replace the whole value: a loadout's `env` and its `mods`.
+- **Sections set here are locked in the dashboard**, so nobody can change there what the next apply would undo. Set `manage` to choose which.
+- **Use one of these per beacon.** The locks are one list, so a second resource, or a `beacon.yaml`, would release the first one's. The provider refuses to do that.
+- **Destroying it changes no settings.** It unlocks the sections and leaves the server running as it is. Loadouts are deleted in the dashboard.
+
+~> Values in `env` are stored in the state. If you put a secret there, use a sensitive variable and [encrypt the state](https://opentofu.org/docs/language/state/encryption/).
+
+-> On Beacon 0.88.0 and older, set `PAUSE_WHEN_EMPTY_SECONDS` in the active loadout's `env`, as above. Without it, those versions plan another restart after every apply.
+
+{{ .SchemaMarkdown }}
+
+## Import
+
+{{ codefile "shell" "examples/resources/beacon_config/import.sh" }}
