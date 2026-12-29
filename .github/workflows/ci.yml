@@ -90,3 +90,16 @@ jobs:
           tofu_version: 1.13.14
           tofu_wrapper: false
       - run: e2e/run.sh
+
+  # The one check that main requires, so jobs and versions above can change freely.
+  passed:
+    name: CI passed
+    if: always()
+    needs: [lint, test, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [[ $result == success ]]; done
